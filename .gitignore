@@ -1,0 +1,43 @@
+# ==========================================
+# OASIS HYBRID: ROOT COORDINATOR
+# ==========================================
+
+# 1. Python & AI (oasis-models)
+# These are usually not in the "auto" Java/React ignores
+oasis-models/venv/
+oasis-models/.venv/
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+oasis-models/.ipynb_checkpoints/
+
+# 2. Local Infrastructure & Data
+# Prevents your local database data from being pushed
+.docker/
+**/data/postgres/
+**/data/kafka/
+docker-compose.override.yml
+
+# 3. Global Environment & Secrets
+# Protects secrets that might be in the project root
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+*.key
+
+# 4. Project-Level IDE Global Settings
+# While sub-folders have these, the root .idea/ is the most important
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# 5. Compiled Artifacts (Safety Net)
+# Just in case someone runs a build from the root
+**/target/
+**/node_modules/
+**/dist/

@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+//logical namespace
+package oasis;
+
+option java_multiple_files = true;
+option java_package = "com.oasis.grpc";
+//metadata holder
+option java_outer_classname = "OasisProto";
+
+service OasisModelService {
+  rpc PredictSolarProduction(SolarRequest) returns (SolarResponse);
+  rpc PredictVillageDemand(DemandRequest) returns (DemandResponse);
+}
+
+message SolarRequest {
+  float irradiance = 1;      // ALLSKY_SFC_SW_DWN (W/m^2)
+  sint32 temperature = 2;    // T2M (°C) - sint32 handles potential negatives efficiently
+  int32 hour = 3;            // HR (0-23)
+  int32 month = 4;           // Mo (1-12)
+}
+
+message SolarResponse {
+  float predicted_kwh = 1;   // target_solar_kwh
+}
+
+message DemandRequest {
+  float ambient_temp = 1;
+  float irradiance = 2;
+  float humidity = 3;
+  float wind_speed = 4;
+  int32 hour = 5;
+  int32 month = 6;
+  // Logical categorical data
+  DayType day_type = 7;
+  Season season = 8;
+}
+
+message DemandResponse {
+  float electrical_demand_kw = 1; // elec_kw_dyn
+  float thermal_demand_kw = 2;    // therm_kwth_dyn
+}
+
+enum DayType {
+  DAY_TYPE_UNSPECIFIED = 0;
+  WEEKDAY = 1;
+  WEEKEND = 2;
+}
+
+enum Season {
+  SEASON_UNSPECIFIED = 0;
+  WINTER = 1;
+  SPRING = 2;
+  SUMMER = 3;
+  AUTUMN = 4;
+}

@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: Oasis Hybrid Orchestrator
+  #kafka our event bus
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      #ensuring the events are sent in the right order
+      properties:
+        enable.idempotence: true
+        acks: all
+    consumer:
+      group-id: oasis-gateway-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.oasis.grpc,com.oasis.gateway.model"
+  #connectivity to postgres
+  datasource:
+    url: jdbc:postgresql://localhost:5432/oasis_db
+    username: postgres
+    password: yass@@20??04
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+#grpc config
+grpc:
+  client:
+    oasis-brain:
+      address: 'static://localhost:50051'
+      negotiation-type: plaintext
