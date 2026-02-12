@@ -1,58 +1,85 @@
 package com.oasis.gateway.controller;
 
-import com.oasis.gateway.dto.DashboardPayload;
-import com.oasis.gateway.dto.KPIMetricsDTO;
-import com.oasis.gateway.dto.SystemStatusDTO;
-import com.oasis.gateway.model.PredictedEnergyFact;
-import com.oasis.gateway.repository.FactRepository;
-import lombok.RequiredArgsConstructor;
+import java.time.LocalDateTime;
+
+import java.util.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import com.oasis.gateway.dto.DashboardCurrentResponse;
+import com.oasis.gateway.dto.ForecastDTO;
+import com.oasis.gateway.dto.KPIMetricsDTO;
+import com.oasis.gateway.dto.SystemStatusDTO;
+import com.oasis.gateway.dto.WeatherDTO;
+import com.oasis.gateway.service.DashboardService;
 
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * REST Controller for Oasis Digital Twin Dashboard
+ * Provides endpoints for real-time energy monitoring and forecasting
+ */
+@Slf4j
 @RestController
-@RequestMapping("/api/facts/dashboard")
+@RequestMapping("/api/dashboard")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = "http://${HOST}:${FRONTEND_PORT}")
 public class DashboardController {
 
-    private final FactRepository factRepository;
+    private final DashboardService dashboardService;
 
-    @GetMapping
-    public ResponseEntity<DashboardPayload> getSnapshot() {
-        // Fetch the last 60 records to ensure we have enough data points for all types
-        List<PredictedEnergyFact> history = factRepository.findTop60ByOrderByTimestampDesc();
-
-        KPIMetricsDTO metrics = calculateMetrics(history);
-        SystemStatusDTO health = new SystemStatusDTO("online", "online", "online");
-
-        return ResponseEntity.ok(new DashboardPayload(metrics, history, health));
+    /**
+     * Get current dashboard snapshot with KPIs, weather, and system status
+     * @return Combined response with all current data
+     */
+    @GetMapping("/current")
+    public ResponseEntity<DashboardCurrentResponse> getCurrent() {
+        log.info("Fetching current dashboard data");
+        
+        KPIMetricsDTO kpis = dashboardService.getCurrentKPIs();
+        WeatherDTO weather = dashboardService.getCurrentWeather();
+        SystemStatusDTO status = new SystemStatusDTO(
+            "connected", 
+            "connected", 
+            "connected", 
+            LocalDateTime.now().toString()
+        );
+        
+        DashboardCurrentResponse response = new DashboardCurrentResponse(kpis, weather, status);
+        log.debug("Returning current dashboard: KPIs={}, Weather={}", kpis, weather);
+        
+        return ResponseEntity.ok(response);
     }
-
-    private KPIMetricsDTO calculateMetrics(List<PredictedEnergyFact> history) {
-        // Filter the history to find the most recent predictedValue for each type
-        double solar = history.stream()
-                .filter(f -> "SOLAR_PV".equals(f.getEnergyType()))
-                .findFirst()
-                .map(PredictedEnergyFact::getPredictedValue)
-                .orElse(0.0);
-
-        double elec = history.stream()
-                .filter(f -> "ELEC_DEMAND".equals(f.getEnergyType()))
-                .findFirst()
-                .map(PredictedEnergyFact::getPredictedValue)
-                .orElse(0.0);
-
-        double therm = history.stream()
-                .filter(f -> "THERM_DEMAND".equals(f.getEnergyType()))
-                .findFirst()
-                .map(PredictedEnergyFact::getPredictedValue)
-                .orElse(0.0);
-
-        return new KPIMetricsDTO(solar, elec, therm, "kW");
+    
+    /**
+     * Get 24-hour energy forecast
+     * @return List of timestamped predictions for solar, electrical, and thermal energy
+     */
+    @GetMapping("/forecast")
+    public ResponseEntity<List<ForecastDTO>> getForecast() {
+        log.info("Fetching 24-hour forecast");
+        
+        List<ForecastDTO> forecast = dashboardService.get24HourForecast();
+        log.debug("Returning {} forecast entries", forecast.size());
+        
+        return ResponseEntity.ok(forecast);
+    }
+    
+    /**
+     * Get current weather conditions
+     * @return Weather data (temperature, irradiance, humidity, wind speed)
+     */
+    @GetMapping("/weather")
+    public ResponseEntity<WeatherDTO> getWeather() {
+        log.info("Fetching current weather");
+        
+        WeatherDTO weather = dashboardService.getCurrentWeather();
+        log.debug("Returning weather: {}", weather);
+        
+        return ResponseEntity.ok(weather);
     }
 }

@@ -1,9 +1,12 @@
 spring:
   application:
     name: Oasis Hybrid Orchestrator
+  config:
+    import:
+      - "optional:file:.env[.properties]"
   #kafka our event bus
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${HOST}:9092
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -20,9 +23,9 @@ spring:
         spring.json.trusted.packages: "com.oasis.grpc,com.oasis.gateway.model"
   #connectivity to postgres
   datasource:
-    url: jdbc:postgresql://localhost:5432/oasis_db
-    username: postgres
-    password: yass@@20??04
+    url: jdbc:postgresql://${HOST}:5432/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -35,5 +38,5 @@ spring:
 grpc:
   client:
     oasis-brain:
-      address: 'static://localhost:50051'
+      address: 'static://${HOST}:50051'
       negotiation-type: plaintext

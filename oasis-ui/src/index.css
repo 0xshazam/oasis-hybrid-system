@@ -1,68 +1,125 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
   color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  
+  /* Light mode variables */
+  --radius: 0.75rem;
+  --background: 0 0% 100%;
+  --foreground: 222 84% 4.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 84% 4.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground:222 84% 4.9%;
+  --primary: 39 100% 54%;
+  --primary-foreground: 11 19 43;
+  --secondary: 191 100% 50%;
+  --secondary-foreground: 11 19 43;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215 16% 46.9%;
+  --accent: 330 100% 50%;
+  --accent-foreground: 222 47% 11%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 39 100% 54%;
+  --chart-1: 39 100% 54%;
+  --chart-2: 191 100% 50%;
+  --chart-3: 330 100% 50%;
+  --chart-4: 24 100% 52%;
+  --chart-5: 160 84% 39%;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
+.dark {
+  color-scheme: dark;
+  
+  /* PROFESSIONAL CORPORATE PALETTE - Enterprise Dashboard Theme */
+  --solar-primary: #F59E0B;       /* Refined amber - Professional solar energy */
+  --solar-secondary: #D97706;     /* Deep amber accent */
+  --electric-primary: #3B82F6;    /* Corporate blue - Electrical systems */
+  --electric-secondary: #2563EB;  /* Deep professional blue */
+  --thermal-primary: #DC2626;     /* Elegant burgundy - Thermal systems */
+  --thermal-secondary: #B91C1C;   /* Deep red accent */
+  --bg-primary: #0A1628;          /* Deep navy - Professional backdrop */
+  --bg-secondary: #152238;        /* Navy gray - Card background */
+  --bg-card: rgba(21, 34, 56, 0.95); /* Solid card with slight transparency */
+  
+  /* shadcn theme - CORPORATE PROFESSIONAL */
+  --background: 220 40% 10%;       /* Deep navy background */
+  --foreground: 210 20% 98%;       /* Crisp white text */
+  --card: 220 35% 15%;             /* Elevated navy card */
+  --card-foreground: 210 20% 98%;
+  --popover: 220 40% 12%;
+  --popover-foreground: 210 20% 98%;
+  --primary: 217 91% 60%;          /* Corporate blue primary */
+  --primary-foreground: 210 20% 98%;
+  --secondary: 220 30% 20%;        /* Muted gray secondary */
+  --secondary-foreground: 210 20% 98%;
+  --muted: 220 25% 18%;
+  --muted-foreground: 220 15% 65%;
+  --accent: 217 91% 60%;           /* Matching blue accent */
+  --accent-foreground: 210 20% 98%;
+  --destructive: 0 70% 50%;
+  --destructive-foreground: 210 20% 98%;
+  --border: 220 30% 25%;           /* Subtle borders */
+  --input: 220 30% 18%;
+  --ring: 217 91% 60%;
+  --chart-1: 43 96% 56%;           /* Amber gold for solar */
+  --chart-2: 217 91% 60%;          /* Corporate blue for electric */
+  --chart-3: 0 70% 50%;            /* Burgundy red for thermal */
+  --chart-4: 142 70% 45%;          /* Professional green */
+  --chart-5: 262 80% 60%;          /* Refined purple */
 }
 
-body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
+@layer base {
+  * {
+    @apply border-border;
   }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
+  body {
+    @apply bg-background text-foreground;
+    margin: 0;
+    min-height: 100vh;
   }
 }

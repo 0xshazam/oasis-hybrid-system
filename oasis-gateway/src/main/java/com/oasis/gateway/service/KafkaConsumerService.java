@@ -1,16 +1,20 @@
 package com.oasis.gateway.service;
 
-import com.oasis.gateway.grpc.ModelClient;
-import com.oasis.gateway.model.WeatherTelemetry;
-import com.oasis.gateway.model.PredictedEnergyFact;
-import com.oasis.gateway.repository.FactRepository;
-import com.oasis.grpc.DemandResponse;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import java.time.LocalDateTime;
+
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
+import com.oasis.gateway.grpc.ModelClient;
+import com.oasis.gateway.model.PredictedEnergyFact;
+import com.oasis.gateway.model.WeatherTelemetry;
+import com.oasis.gateway.model.WeatherTelemetryEntity;
+import com.oasis.gateway.repository.FactRepository;
+import com.oasis.gateway.repository.WeatherRepository;
+import com.oasis.grpc.DemandResponse;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
@@ -19,12 +23,16 @@ public class KafkaConsumerService {
 
     private final ModelClient modelClient;
     private final FactRepository factRepository;
+    private final WeatherRepository weatherRepository;
 
     @KafkaListener(topics = "weather.telemetry", groupId = "oasis-orchestrator")
     public void processWeatherEvent(WeatherTelemetry telemetry) {
         log.info("<<< Received Weather for {}. Processing hybrid inference...", telemetry.dt());
 
         try {
+            // Persist weather telemetry to database
+            saveWeather(telemetry);
+
             //now we get solar prediction via the grpc
             float solarYield = modelClient.getSolarYield(telemetry);
             saveFact(telemetry.dt(), "SOLAR_PV", (double) solarYield, "kWh");
@@ -51,5 +59,24 @@ public class KafkaConsumerService {
                 .build();
 
         factRepository.save(fact);
+    }
+
+    //saving weather telemetry to database
+    private void saveWeather(WeatherTelemetry telemetry) {
+        WeatherTelemetryEntity entity = WeatherTelemetryEntity.builder()
+                .dt(telemetry.dt())
+                .t2m(telemetry.t2m())
+                .allskySfcSwDwn(telemetry.allskySfcSwDwn())
+                .rh2m(telemetry.rh2m())
+                .ws10m(telemetry.ws10m())
+                .hour(telemetry.hour())
+                .month(telemetry.month())
+                .season(telemetry.season())
+                .isWeekend(telemetry.isWeekend())
+                .dayOfWeek(telemetry.dayOfWeek())
+                .build();
+
+        weatherRepository.save(entity);
+        log.debug("Persisted weather telemetry for {}", telemetry.dt());
     }
 }
