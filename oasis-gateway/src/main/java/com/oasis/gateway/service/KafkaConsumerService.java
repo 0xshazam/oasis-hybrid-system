@@ -35,12 +35,12 @@ public class KafkaConsumerService {
 
             //now we get solar prediction via the grpc
             float solarYield = modelClient.getSolarYield(telemetry);
-            saveFact(telemetry.dt(), "SOLAR_PV", (double) solarYield, "kWh");
+            saveFact(telemetry.dt(), "SOLAR_PV", (double) solarYield, "kWh", telemetry.locationId());
 
             //getting the village demand
             DemandResponse demand = modelClient.getVillageDemand(telemetry);
-            saveFact(telemetry.dt(), "ELEC_DEMAND", (double) demand.getElectricalDemandKw(), "kW");
-            saveFact(telemetry.dt(), "THERM_DEMAND", (double) demand.getThermalDemandKw(), "kW");
+            saveFact(telemetry.dt(), "ELEC_DEMAND", (double) demand.getElectricalDemandKw(), "kW", telemetry.locationId());
+            saveFact(telemetry.dt(), "THERM_DEMAND", (double) demand.getThermalDemandKw(), "kW", telemetry.locationId());
 
             log.info("Successfully processed and saved all predictions for {}", telemetry.dt());
 
@@ -50,12 +50,13 @@ public class KafkaConsumerService {
     }
 
     //saving the row as a fact in the database for using it later in the UI
-    private void saveFact(LocalDateTime ts, String type, Double value, String unit) {
+    private void saveFact(LocalDateTime ts, String type, Double value, String unit, Long locationId) {
         PredictedEnergyFact fact = PredictedEnergyFact.builder()
                 .timestamp(ts)
                 .energyType(type)
                 .predictedValue(value)
                 .unit(unit)
+                .locationId(locationId)
                 .build();
 
         factRepository.save(fact);
@@ -65,6 +66,7 @@ public class KafkaConsumerService {
     private void saveWeather(WeatherTelemetry telemetry) {
         WeatherTelemetryEntity entity = WeatherTelemetryEntity.builder()
                 .dt(telemetry.dt())
+                .locationId(telemetry.locationId())
                 .t2m(telemetry.t2m())
                 .allskySfcSwDwn(telemetry.allskySfcSwDwn())
                 .rh2m(telemetry.rh2m())
@@ -77,6 +79,6 @@ public class KafkaConsumerService {
                 .build();
 
         weatherRepository.save(entity);
-        log.debug("Persisted weather telemetry for {}", telemetry.dt());
+        log.debug("Persisted weather telemetry for {} [location={}]", telemetry.dt(), telemetry.locationName());
     }
 }

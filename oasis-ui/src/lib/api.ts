@@ -3,7 +3,10 @@
  * Handles all HTTP requests to the backend API
  */
 
-const API_BASE = 'http://localhost:8080/api/dashboard';
+const API_BASE       = 'http://localhost:8080/api/dashboard';
+const LOCATIONS_BASE = 'http://localhost:8080/api/locations';
+
+// ─── Dashboard types ───────────────────────────────────
 
 export interface KPIMetrics {
   solarProduction: number;
@@ -26,10 +29,18 @@ export interface SystemStatus {
   lastUpdate: string;
 }
 
+export interface ActiveLocation {
+  id: number | null;
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+
 export interface DashboardCurrentData {
   kpis: KPIMetrics;
   weather: WeatherData;
   systemStatus: SystemStatus;
+  activeLocation: ActiveLocation;
 }
 
 export interface ForecastEntry {
@@ -39,41 +50,40 @@ export interface ForecastEntry {
   thermalKw: number;
 }
 
-/**
- * Fetch current dashboard data (KPIs, weather, system status)
- */
+// ─── Location type ──────────────────────────────────────
+
+export interface Location {
+  id: number;
+  name: string;
+  latitude: number;
+  longitude: number;
+  active: boolean;
+}
+
+// ─── Dashboard fetches ──────────────────────────────────
+
 export async function fetchDashboardCurrent(): Promise<DashboardCurrentData> {
-  const response = await fetch(`${API_BASE}/current`);
-  
-  if (!response.ok) {
-    throw new Error(`Failed to fetch dashboard data: ${response.statusText}`);
-  }
-  
-  return response.json();
+  const res = await fetch(`${API_BASE}/current`);
+  if (!res.ok) throw new Error(`Failed to fetch dashboard: ${res.statusText}`);
+  return res.json();
 }
 
-/**
- * Fetch 24-hour energy forecast
- */
 export async function fetchForecast(): Promise<ForecastEntry[]> {
-  const response = await fetch(`${API_BASE}/forecast`);
-  
-  if (!response.ok) {
-    throw new Error(`Failed to fetch forecast: ${response.statusText}`);
-  }
-  
-  return response.json();
+  const res = await fetch(`${API_BASE}/forecast`);
+  if (!res.ok) throw new Error(`Failed to fetch forecast: ${res.statusText}`);
+  return res.json();
 }
 
-/**
- * Fetch current weather data
- */
-export async function fetchWeather(): Promise<WeatherData> {
-  const response = await fetch(`${API_BASE}/weather`);
-  
-  if (!response.ok) {
-    throw new Error(`Failed to fetch weather: ${response.statusText}`);
-  }
-  
-  return response.json();
+// ─── Location fetches ────────────────────────────────────
+
+export async function fetchLocations(): Promise<Location[]> {
+  const res = await fetch(LOCATIONS_BASE);
+  if (!res.ok) throw new Error(`Failed to fetch locations: ${res.statusText}`);
+  return res.json();
+}
+
+export async function activateLocation(id: number): Promise<Location> {
+  const res = await fetch(`${LOCATIONS_BASE}/${id}/activate`, { method: 'PUT' });
+  if (!res.ok) throw new Error(`Failed to activate location: ${res.statusText}`);
+  return res.json();
 }

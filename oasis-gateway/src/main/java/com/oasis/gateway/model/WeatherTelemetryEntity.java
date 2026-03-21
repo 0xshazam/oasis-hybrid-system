@@ -31,10 +31,16 @@ public class WeatherTelemetryEntity {
     private Long id;
 
     /**
-     * Timestamp from CSV
+     * Timestamp of the weather observation
      */
     @Column(nullable = false)
     private LocalDateTime dt;
+
+    /**
+     * FK to the Location entity this telemetry belongs to
+     */
+    @Column(name = "location_id")
+    private Long locationId;
 
     /**
      * Temperature in °C (T2M from CSV)

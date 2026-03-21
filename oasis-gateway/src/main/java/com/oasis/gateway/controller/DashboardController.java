@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.oasis.gateway.dto.ActiveLocationDTO;
 import com.oasis.gateway.dto.DashboardCurrentResponse;
 import com.oasis.gateway.dto.ForecastDTO;
 import com.oasis.gateway.dto.KPIMetricsDTO;
@@ -27,7 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 @RestController
 @RequestMapping("/api/dashboard")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://${HOST}:${FRONTEND_PORT}")
+@CrossOrigin(origins = "*")
 public class DashboardController {
 
     private final DashboardService dashboardService;
@@ -43,13 +44,14 @@ public class DashboardController {
         KPIMetricsDTO kpis = dashboardService.getCurrentKPIs();
         WeatherDTO weather = dashboardService.getCurrentWeather();
         SystemStatusDTO status = new SystemStatusDTO(
-            "connected", 
-            "connected", 
-            "connected", 
+            "connected",
+            "connected",
+            "connected",
             LocalDateTime.now().toString()
         );
-        
-        DashboardCurrentResponse response = new DashboardCurrentResponse(kpis, weather, status);
+        ActiveLocationDTO location = dashboardService.getActiveLocation();
+
+        DashboardCurrentResponse response = new DashboardCurrentResponse(kpis, weather, status, location);
         log.debug("Returning current dashboard: KPIs={}, Weather={}", kpis, weather);
         
         return ResponseEntity.ok(response);

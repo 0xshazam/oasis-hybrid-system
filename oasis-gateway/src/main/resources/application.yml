@@ -4,6 +4,9 @@ spring:
   config:
     import:
       - "optional:file:.env[.properties]"
+  sql:
+    init:
+      mode: always  # executes data.sql on every startup (idempotent inserts handle duplicates)
   #kafka our event bus
   kafka:
     bootstrap-servers: ${HOST}:9092
@@ -28,6 +31,7 @@ spring:
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
+    defer-datasource-initialization: true
     hibernate:
       ddl-auto: update
     show-sql: true
@@ -40,3 +44,9 @@ grpc:
     oasis-brain:
       address: 'static://${HOST}:50051'
       negotiation-type: plaintext
+
+# Oasis application settings
+oasis:
+  data-source: api
+  weather-api:
+    poll-interval-ms: 5000

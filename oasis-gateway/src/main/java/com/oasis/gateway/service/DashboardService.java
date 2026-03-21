@@ -5,11 +5,14 @@ import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
+import com.oasis.gateway.dto.ActiveLocationDTO;
 import com.oasis.gateway.dto.ForecastDTO;
 import com.oasis.gateway.dto.KPIMetricsDTO;
 import com.oasis.gateway.dto.WeatherDTO;
+import com.oasis.gateway.model.Location;
 import com.oasis.gateway.model.PredictedEnergyFact;
 import com.oasis.gateway.repository.FactRepository;
+import com.oasis.gateway.repository.LocationRepository;
 import com.oasis.gateway.repository.WeatherRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -26,6 +29,7 @@ public class DashboardService {
 
     private final FactRepository factRepository;
     private final WeatherRepository weatherRepository;
+    private final LocationRepository locationRepository;
 
     /**
      * Get current KPI metrics with efficiency calculation
@@ -55,6 +59,19 @@ public class DashboardService {
                   solar, elec, therm, efficiency);
 
         return new KPIMetricsDTO(solar, elec, therm, efficiency);
+    }
+
+    /**
+     * Returns the currently active location, falling back to first available.
+     */
+    public ActiveLocationDTO getActiveLocation() {
+        List<Location> active = locationRepository.findByActiveTrue();
+        Location loc = active.isEmpty()
+                ? locationRepository.findAll().stream().findFirst().orElse(null)
+                : active.get(0);
+
+        if (loc == null) return new ActiveLocationDTO(null, "Unknown", 0, 0);
+        return new ActiveLocationDTO(loc.getId(), loc.getName(), loc.getLatitude(), loc.getLongitude());
     }
 
     /**

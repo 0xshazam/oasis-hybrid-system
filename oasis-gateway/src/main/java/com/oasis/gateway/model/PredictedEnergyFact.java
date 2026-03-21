@@ -19,7 +19,7 @@ public class PredictedEnergyFact {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    //from the csv dt
+    //timestamp of the AI inference event
     private LocalDateTime timestamp;
 
     //supply , demand energies
@@ -29,6 +29,10 @@ public class PredictedEnergyFact {
 
     //kWh or kW
     private String unit;
+
+    //FK to the Location entity this prediction belongs to
+    @Column(name = "location_id")
+    private Long locationId;
 
     private LocalDateTime createdAt;
 

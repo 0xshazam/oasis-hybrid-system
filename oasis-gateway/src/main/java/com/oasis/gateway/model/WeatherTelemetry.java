@@ -13,5 +13,7 @@ public record WeatherTelemetry(
         int month,
         String season,            // "winter", "spring", etc.
         boolean isWeekend,
-        int dayOfWeek             // 0-6
+        int dayOfWeek,            // 0-6
+        Long locationId,          // FK to Location entity
+        String locationName       // Human-readable name for logs & UI
 ) {}

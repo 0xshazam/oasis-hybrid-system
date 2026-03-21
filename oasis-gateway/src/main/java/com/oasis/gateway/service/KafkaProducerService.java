@@ -6,6 +6,7 @@ import com.oasis.gateway.model.ProductionCsvBean;
 import com.opencsv.bean.CsvToBeanBuilder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,8 @@ import java.util.Iterator;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+// CSV producer is only active when oasis.data-source=csv
+@ConditionalOnProperty(name = "oasis.data-source", havingValue = "csv")
 public class KafkaProducerService {
 
     private final KafkaTemplate<String, Object> kafkaTemplate;
@@ -69,7 +72,9 @@ public class KafkaProducerService {
                     cRow.getMonth(),
                     cRow.getSeason(),
                     cRow.getIsWeekend() == 1,
-                    cRow.getDayOfWeek()
+                    cRow.getDayOfWeek(),
+                    null,      // no location entity in CSV mode
+                    "csv-demo" // logical source label
             );
 
             // 2. Publish to Kafka
