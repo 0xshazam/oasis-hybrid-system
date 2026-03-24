@@ -7,6 +7,9 @@ spring:
   sql:
     init:
       mode: always  # executes data.sql on every startup (idempotent inserts handle duplicates)
+  mvc:
+    async:
+      request-timeout: 180000  # 3 minutes in ms
   #kafka our event bus
   kafka:
     bootstrap-servers: ${HOST}:9092
@@ -44,6 +47,10 @@ grpc:
     oasis-brain:
       address: 'static://${HOST}:50051'
       negotiation-type: plaintext
+      enable-keep-alive: true
+      keep-alive-without-calls: true
+      keep-alive-time: 30s
+      keep-alive-timeout: 60s
 
 # Oasis application settings
 oasis:

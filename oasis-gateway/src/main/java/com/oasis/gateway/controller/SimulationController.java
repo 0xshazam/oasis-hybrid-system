@@ -23,23 +23,25 @@ public class SimulationController {
 
     /**
      * Run a "what-if" simulation scenario.
-     * Accepts weather/time parameters and returns AI model predictions.
-     * No data is persisted — this is purely stateless inference.
+     * Accepts weather/time parameters AND system state (SOC, Temperatures).
+     * Returns AI model predictions plus the Agent's decision and explanation.
      */
     @PostMapping("/run")
     public ResponseEntity<SimulationResult> runSimulation(@RequestBody SimulationRequest request) {
-        log.info("Simulation request received");
+        log.info("--- [SIMULATION] New request received for Hour: {}, SOC: {}% ---",
+                request.hour(), (request.soc() * 100));
+
         SimulationResult result = simulationService.runSimulation(request);
         return ResponseEntity.ok(result);
     }
 
     /**
      * Returns sensible default parameters for the simulation form.
-     * Used by the UI to pre-fill sliders on first load.
+     * Updated to include default values for the RL Agent sliders.
      */
     @GetMapping("/defaults")
     public ResponseEntity<SimulationRequest> getDefaults() {
-        //typical summer midday conditions in Morocco
+        // typical summer midday conditions in Morocco with a healthy battery state
         SimulationRequest defaults = new SimulationRequest(
                 32f,     // temperature °C
                 750f,    // irradiance W/m²
@@ -48,7 +50,10 @@ public class SimulationController {
                 12,      // hour (noon)
                 7,       // month (July)
                 "summer",
-                "weekday"
+                "weekday",
+                0.85f,   // soc (85% default)
+                450.0f,  // tCore (Sable chaud)
+                250.0f   // tShell
         );
         return ResponseEntity.ok(defaults);
     }

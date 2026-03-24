@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0e\x63ontract.proto\x12\x05oasis\"T\n\x0cSolarRequest\x12\x12\n\nirradiance\x18\x01 \x01(\x02\x12\x13\n\x0btemperature\x18\x02 \x01(\x11\x12\x0c\n\x04hour\x18\x03 \x01(\x05\x12\r\n\x05month\x18\x04 \x01(\x05\"&\n\rSolarResponse\x12\x15\n\rpredicted_kwh\x18\x01 \x01(\x02\"\xbd\x01\n\rDemandRequest\x12\x14\n\x0c\x61mbient_temp\x18\x01 \x01(\x02\x12\x12\n\nirradiance\x18\x02 \x01(\x02\x12\x10\n\x08humidity\x18\x03 \x01(\x02\x12\x12\n\nwind_speed\x18\x04 \x01(\x02\x12\x0c\n\x04hour\x18\x05 \x01(\x05\x12\r\n\x05month\x18\x06 \x01(\x05\x12 \n\x08\x64\x61y_type\x18\x07 \x01(\x0e\x32\x0e.oasis.DayType\x12\x1d\n\x06season\x18\x08 \x01(\x0e\x32\r.oasis.Season\"I\n\x0e\x44\x65mandResponse\x12\x1c\n\x14\x65lectrical_demand_kw\x18\x01 \x01(\x02\x12\x19\n\x11thermal_demand_kw\x18\x02 \x01(\x02*=\n\x07\x44\x61yType\x12\x18\n\x14\x44\x41Y_TYPE_UNSPECIFIED\x10\x00\x12\x0b\n\x07WEEKDAY\x10\x01\x12\x0b\n\x07WEEKEND\x10\x02*P\n\x06Season\x12\x16\n\x12SEASON_UNSPECIFIED\x10\x00\x12\n\n\x06WINTER\x10\x01\x12\n\n\x06SPRING\x10\x02\x12\n\n\x06SUMMER\x10\x03\x12\n\n\x06\x41UTUMN\x10\x04\x32\x9d\x01\n\x11OasisModelService\x12\x43\n\x16PredictSolarProduction\x12\x13.oasis.SolarRequest\x1a\x14.oasis.SolarResponse\x12\x43\n\x14PredictVillageDemand\x12\x14.oasis.DemandRequest\x1a\x15.oasis.DemandResponseB\x1e\n\x0e\x63om.oasis.grpcB\nOasisProtoP\x01\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0e\x63ontract.proto\x12\x05oasis\"T\n\x0cSolarRequest\x12\x12\n\nirradiance\x18\x01 \x01(\x02\x12\x13\n\x0btemperature\x18\x02 \x01(\x11\x12\x0c\n\x04hour\x18\x03 \x01(\x05\x12\r\n\x05month\x18\x04 \x01(\x05\"&\n\rSolarResponse\x12\x15\n\rpredicted_kwh\x18\x01 \x01(\x02\"\xbd\x01\n\rDemandRequest\x12\x14\n\x0c\x61mbient_temp\x18\x01 \x01(\x02\x12\x12\n\nirradiance\x18\x02 \x01(\x02\x12\x10\n\x08humidity\x18\x03 \x01(\x02\x12\x12\n\nwind_speed\x18\x04 \x01(\x02\x12\x0c\n\x04hour\x18\x05 \x01(\x05\x12\r\n\x05month\x18\x06 \x01(\x05\x12 \n\x08\x64\x61y_type\x18\x07 \x01(\x0e\x32\x0e.oasis.DayType\x12\x1d\n\x06season\x18\x08 \x01(\x0e\x32\r.oasis.Season\"I\n\x0e\x44\x65mandResponse\x12\x1c\n\x14\x65lectrical_demand_kw\x18\x01 \x01(\x02\x12\x19\n\x11thermal_demand_kw\x18\x02 \x01(\x02\"\xca\x01\n\x12\x41gentActionRequest\x12\x0b\n\x03soc\x18\x01 \x01(\x02\x12\x0e\n\x06t_core\x18\x02 \x01(\x02\x12\x0f\n\x07t_shell\x18\x03 \x01(\x02\x12\r\n\x05pv_kw\x18\x04 \x01(\x02\x12\x13\n\x0b\x65lec_demand\x18\x05 \x01(\x02\x12\x14\n\x0ctherm_demand\x18\x06 \x01(\x02\x12\x12\n\nnet_energy\x18\x07 \x01(\x02\x12\x14\n\x0c\x61mbient_temp\x18\x08 \x01(\x02\x12\x10\n\x08sin_year\x18\t \x01(\x02\x12\x10\n\x08\x63os_year\x18\n \x01(\x02\"i\n\x13\x41gentActionResponse\x12\x11\n\tflow_batt\x18\x01 \x01(\x02\x12\x17\n\x0fresistor_switch\x18\x02 \x01(\x02\x12\x11\n\tvalve_pct\x18\x03 \x01(\x02\x12\x13\n\x0b\x65xplanation\x18\x04 \x01(\t*=\n\x07\x44\x61yType\x12\x18\n\x14\x44\x41Y_TYPE_UNSPECIFIED\x10\x00\x12\x0b\n\x07WEEKDAY\x10\x01\x12\x0b\n\x07WEEKEND\x10\x02*P\n\x06Season\x12\x16\n\x12SEASON_UNSPECIFIED\x10\x00\x12\n\n\x06WINTER\x10\x01\x12\n\n\x06SPRING\x10\x02\x12\n\n\x06SUMMER\x10\x03\x12\n\n\x06\x41UTUMN\x10\x04\x32\x9d\x01\n\x11OasisModelService\x12\x43\n\x16PredictSolarProduction\x12\x13.oasis.SolarRequest\x1a\x14.oasis.SolarResponse\x12\x43\n\x14PredictVillageDemand\x12\x14.oasis.DemandRequest\x1a\x15.oasis.DemandResponse2\\\n\x11OasisAgentService\x12G\n\x0eGetAgentAction\x12\x19.oasis.AgentActionRequest\x1a\x1a.oasis.AgentActionResponseB\x1e\n\x0e\x63om.oasis.grpcB\nOasisProtoP\x01\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -32,10 +32,10 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'contract_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\n\016com.oasis.grpcB\nOasisProtoP\001'
-  _globals['_DAYTYPE']._serialized_start=418
-  _globals['_DAYTYPE']._serialized_end=479
-  _globals['_SEASON']._serialized_start=481
-  _globals['_SEASON']._serialized_end=561
+  _globals['_DAYTYPE']._serialized_start=730
+  _globals['_DAYTYPE']._serialized_end=791
+  _globals['_SEASON']._serialized_start=793
+  _globals['_SEASON']._serialized_end=873
   _globals['_SOLARREQUEST']._serialized_start=25
   _globals['_SOLARREQUEST']._serialized_end=109
   _globals['_SOLARRESPONSE']._serialized_start=111
@@ -44,6 +44,12 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_DEMANDREQUEST']._serialized_end=341
   _globals['_DEMANDRESPONSE']._serialized_start=343
   _globals['_DEMANDRESPONSE']._serialized_end=416
-  _globals['_OASISMODELSERVICE']._serialized_start=564
-  _globals['_OASISMODELSERVICE']._serialized_end=721
+  _globals['_AGENTACTIONREQUEST']._serialized_start=419
+  _globals['_AGENTACTIONREQUEST']._serialized_end=621
+  _globals['_AGENTACTIONRESPONSE']._serialized_start=623
+  _globals['_AGENTACTIONRESPONSE']._serialized_end=728
+  _globals['_OASISMODELSERVICE']._serialized_start=876
+  _globals['_OASISMODELSERVICE']._serialized_end=1033
+  _globals['_OASISAGENTSERVICE']._serialized_start=1035
+  _globals['_OASISAGENTSERVICE']._serialized_end=1127
 # @@protoc_insertion_point(module_scope)

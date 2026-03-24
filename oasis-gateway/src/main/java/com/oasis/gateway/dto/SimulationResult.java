@@ -9,5 +9,6 @@ public record SimulationResult(
         double solarPredictionKwh,    // from Solar model
         double electricalDemandKw,    // from Elec Village model
         double thermalDemandKw,       // from Thermal Village model
-        double systemEfficiencyPct    // (solar / total_demand) * 100
+        double systemEfficiencyPct,   // (solar / total_demand) * 100
+        AgentActionDto agentAction    // from RL Agent + Mistral (plain DTO)
 ) {}

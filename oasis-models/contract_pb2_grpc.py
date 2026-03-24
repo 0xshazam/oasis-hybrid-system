@@ -138,3 +138,75 @@ class OasisModelService(object):
             timeout,
             metadata,
             _registered_method=True)
+
+
+class OasisAgentServiceStub(object):
+    """Missing associated documentation comment in .proto file."""
+
+    def __init__(self, channel):
+        """Constructor.
+
+        Args:
+            channel: A grpc.Channel.
+        """
+        self.GetAgentAction = channel.unary_unary(
+                '/oasis.OasisAgentService/GetAgentAction',
+                request_serializer=contract__pb2.AgentActionRequest.SerializeToString,
+                response_deserializer=contract__pb2.AgentActionResponse.FromString,
+                _registered_method=True)
+
+
+class OasisAgentServiceServicer(object):
+    """Missing associated documentation comment in .proto file."""
+
+    def GetAgentAction(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+
+def add_OasisAgentServiceServicer_to_server(servicer, server):
+    rpc_method_handlers = {
+            'GetAgentAction': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetAgentAction,
+                    request_deserializer=contract__pb2.AgentActionRequest.FromString,
+                    response_serializer=contract__pb2.AgentActionResponse.SerializeToString,
+            ),
+    }
+    generic_handler = grpc.method_handlers_generic_handler(
+            'oasis.OasisAgentService', rpc_method_handlers)
+    server.add_generic_rpc_handlers((generic_handler,))
+    server.add_registered_method_handlers('oasis.OasisAgentService', rpc_method_handlers)
+
+
+ # This class is part of an EXPERIMENTAL API.
+class OasisAgentService(object):
+    """Missing associated documentation comment in .proto file."""
+
+    @staticmethod
+    def GetAgentAction(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/oasis.OasisAgentService/GetAgentAction',
+            contract__pb2.AgentActionRequest.SerializeToString,
+            contract__pb2.AgentActionResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)

@@ -6,8 +6,10 @@ import xgboost  # REQUIRED to unpickle the models!
 import contract_pb2
 import contract_pb2_grpc
 import numpy as np
+from services.rl_agent import RLAgentService
+from services.translator import LangChainTranslator
 
-class OasisModelService(contract_pb2_grpc.OasisModelServiceServicer):
+class OasisMultiService(contract_pb2_grpc.OasisModelServiceServicer, contract_pb2_grpc.OasisAgentServiceServicer):
     def __init__(self):
         print("--- [INITIALIZING OASIS AI ENGINE] ---")
         try:
@@ -21,6 +23,12 @@ class OasisModelService(contract_pb2_grpc.OasisModelServiceServicer):
             self.y_scaler_elec = joblib.load('scalers/y_scaler_elec.pkl')
             self.y_scaler_therm = joblib.load('scalers/y_scaler_therm.pkl')
             print("--- [MODELS & DEMAND SCALERS LOADED SUCCESSFULLY] ---")
+
+            # Load the Agent
+            self.agent = RLAgentService(model_path="models/agent/", scaler_path="scalers/vecnorm_best.pkl")
+            # Load the Translator (Mistral 7B)
+            self.translator = LangChainTranslator()
+            print("--- [OASIS BRAIN & VOICE LOADED] ---")
         except Exception as e:
             print(f"CRITICAL ERROR LOADING MODELS: {e}")
 
@@ -85,13 +93,53 @@ class OasisModelService(contract_pb2_grpc.OasisModelServiceServicer):
             electrical_demand_kw=float(final_elec),
             thermal_demand_kw=float(final_therm)
         )
+    def GetAgentAction(self, request, context):
+        print(f"--- [RL INFERENCE] Processing request for SOC: {request.soc:.2f} ---")
+        
+        # 1. Prepare the sensor dictionary for the agent
+        sensors = {
+            "SOC": request.soc,
+            "T_core": request.t_core,
+            "T_shell": request.t_shell,
+            "PV_kw": request.pv_kw,
+            "Elec_demand": request.elec_demand,
+            "Heat_demand": request.therm_demand,
+            "Net_Energy": request.net_energy,
+            "Ambient_Temp": request.ambient_temp,
+            "sin_year": request.sin_year,
+            "cos_year": request.cos_year
+        }
+        
+        try:
+            # 2. Call the agent (now uses self.agent and get_decision)
+            result = self.agent.get_decision(sensors) 
+            
+            # 3. Call the translator (now uses self.translator and generer_explication)
+            explanation = self.translator.generer_explication(sensors, result["decoded"])
+            
+            print(f"✅ Decision: {result['decoded']['batt_mode']} | Explanation generated.")
+            
+            return contract_pb2.AgentActionResponse(
+                flow_batt=float(result["decoded"]["flow_batt_kw"]),
+                resistor_switch=float(result["decoded"]["resistor_pct"]),
+                valve_pct=float(result["decoded"]["valve_pct"]),
+                explanation=explanation
+            )
+        except Exception as e:
+            print(f"❌ Error during agent inference: {e}")
+            context.set_details(str(e))
+            context.set_code(grpc.StatusCode.INTERNAL)
+            return contract_pb2.AgentActionResponse()
 
 
 def serve():
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=10))
-    contract_pb2_grpc.add_OasisModelServiceServicer_to_server(OasisModelService(), server)
+    # We register BOTH services to the same server
+    engine = OasisMultiService()
+    contract_pb2_grpc.add_OasisModelServiceServicer_to_server(engine, server)
+    contract_pb2_grpc.add_OasisAgentServiceServicer_to_server(engine, server)
     server.add_insecure_port('[::]:50051')
-    print("Oasis Inference Server standing by on port 50051")
+    print("Oasis Multi-Service Engine standing by on port 50051")
     server.start()
     server.wait_for_termination()
 

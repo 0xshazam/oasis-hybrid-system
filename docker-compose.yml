@@ -9,6 +9,8 @@ services:
   oasis-brain:
     # looking inside the oasis-models for the DockerFile
     build: ./oasis-models
+    depends_on:
+      - ollama
     container_name: oasis-brain
     networks:
       - oasis-network
@@ -72,6 +74,18 @@ services:
     volumes:
       - pg_data:/var/lib/postgresql/data
 
+  # 4. Ollama for the Agent
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - oasis-network
+
 volumes:
   kafka_data:
   pg_data:
+  ollama_data:

@@ -13,6 +13,10 @@ service OasisModelService {
   rpc PredictVillageDemand(DemandRequest) returns (DemandResponse);
 }
 
+service OasisAgentService {
+  rpc GetAgentAction(AgentActionRequest) returns (AgentActionResponse);
+}
+
 message SolarRequest {
   float irradiance = 1;      // ALLSKY_SFC_SW_DWN (W/m^2)
   sint32 temperature = 2;    // T2M (°C) - sint32 handles potential negatives efficiently
@@ -39,6 +43,26 @@ float ambient_temp = 1;
 message DemandResponse {
   float electrical_demand_kw = 1; // elec_kw_dyn
   float thermal_demand_kw = 2;    // therm_kwth_dyn
+}
+
+message AgentActionRequest {
+  float soc = 1;             
+  float t_core = 2;          
+  float t_shell = 3;         
+  float pv_kw = 4;           
+  float elec_demand = 5;     
+  float therm_demand = 6;    
+  float net_energy = 7;      
+  float ambient_temp = 8;    
+  float sin_year = 9;        
+  float cos_year = 10;      
+}
+
+message AgentActionResponse {
+  float flow_batt = 1;       
+  float resistor_switch = 2; 
+  float valve_pct = 3;       
+  string explanation = 4;    // Human-readable rationale from LangChain
 }
 
 enum DayType {

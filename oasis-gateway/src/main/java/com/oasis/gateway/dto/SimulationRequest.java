@@ -12,5 +12,8 @@ public record SimulationRequest(
         int   hour,          // 0-23
         int   month,         // 1-12
         String season,       // winter | spring | summer | autumn
-        String dayType       // weekday | weekend
+        String dayType,     // weekday | weekend
+        float soc,
+        float tCore,
+        float tShell
 ) {}

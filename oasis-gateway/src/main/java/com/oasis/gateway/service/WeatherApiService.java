@@ -42,7 +42,7 @@ public class WeatherApiService {
      * Runs every N milliseconds (configurable via oasis.weather-api.poll-interval-ms).
      * Fetches live weather for every active location and feeds the Kafka pipeline.
      */
-    @Scheduled(fixedRateString = "${oasis.weather-api.poll-interval-ms:900000}")
+    @Scheduled(fixedRateString = "${oasis.weather-api.poll-interval-ms:5000}")
     public void fetchAndPublishAll() {
         List<Location> activeLocations = locationRepository.findByActiveTrue();
 

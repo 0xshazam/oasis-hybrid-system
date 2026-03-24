@@ -207,8 +207,8 @@ export default function Dashboard() {
                     <AreaChart data={points}>
                       <ChartGradients />
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(45,61,105,0.3)" vertical={false} />
-                      <XAxis dataKey="time" tick={chartTickStyle} tickLine={false} stroke="rgba(45,61,105,0.4)" interval="preserveStartEnd" />
-                      <YAxis tick={chartTickStyle} tickLine={false} stroke="rgba(45,61,105,0.4)" width={40}
+                      <XAxis dataKey="time" tick={chartTickStyle} tickLine={false} stroke="rgba(45,61,105,0.4)" interval={Math.max(0, Math.floor(points.length / 8))} />
+                      <YAxis tick={chartTickStyle} tickLine={false} stroke="rgba(45,61,105,0.4)" width={40} domain={[0, 'auto']}
                         label={{ value: 'kW / kWh', angle: -90, position: 'insideLeft', style: { fill: 'rgba(148,163,184,0.5)', fontSize: 11 } }} />
                       <Tooltip contentStyle={tooltipStyle} labelStyle={{ color: '#94a3b8' }} />
                       <Legend wrapperStyle={{ paddingTop: 10, fontSize: 11, fontFamily: 'Inter', color: 'rgba(148,163,184,0.8)' }} iconType="circle" iconSize={8} />
@@ -240,8 +240,8 @@ export default function Dashboard() {
                       <AreaChart data={solarData}>
                         <ChartGradients />
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(45,61,105,0.3)" vertical={false} />
-                        <XAxis dataKey="time" tick={chartTickStyle} tickLine={false} stroke="rgba(45,61,105,0.4)" interval="preserveStartEnd" />
-                        <YAxis tick={chartTickStyle} tickLine={false} stroke="rgba(45,61,105,0.4)" width={35} />
+                        <XAxis dataKey="time" tick={chartTickStyle} tickLine={false} stroke="rgba(45,61,105,0.4)" interval={Math.max(0, Math.floor(solarData.length / 6))} />
+                        <YAxis tick={chartTickStyle} tickLine={false} stroke="rgba(45,61,105,0.4)" width={35} domain={[0, 'auto']} />
                         <Tooltip contentStyle={tooltipStyle} labelStyle={{ color: '#94a3b8' }} />
                         <Area isAnimationActive={false} type="monotone" dataKey="solar" stroke="#F59E0B" strokeWidth={2} fill="url(#gSolar)" name="kWh" dot={false} />
                       </AreaChart>
@@ -267,8 +267,8 @@ export default function Dashboard() {
                       <AreaChart data={demandData}>
                         <ChartGradients />
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(45,61,105,0.3)" vertical={false} />
-                        <XAxis dataKey="time" tick={chartTickStyle} tickLine={false} stroke="rgba(45,61,105,0.4)" interval="preserveStartEnd" />
-                        <YAxis tick={chartTickStyle} tickLine={false} stroke="rgba(45,61,105,0.4)" width={35} />
+                        <XAxis dataKey="time" tick={chartTickStyle} tickLine={false} stroke="rgba(45,61,105,0.4)" interval={Math.max(0, Math.floor(demandData.length / 6))} />
+                        <YAxis tick={chartTickStyle} tickLine={false} stroke="rgba(45,61,105,0.4)" width={35} domain={['auto', 'auto']} />
                         <Tooltip contentStyle={tooltipStyle} labelStyle={{ color: '#94a3b8' }} />
                         <Area isAnimationActive={false} type="monotone" dataKey="electrical" stroke="#3B82F6" strokeWidth={2} fill="url(#gElec)" name="Elec. (kW)" dot={false} />
                         <Area isAnimationActive={false} type="monotone" dataKey="thermal"    stroke="#EF4444" strokeWidth={2} fill="url(#gTherm)" name="Therm. (kW)" dot={false} />

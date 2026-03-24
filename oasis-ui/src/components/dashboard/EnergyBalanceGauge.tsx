@@ -6,10 +6,10 @@ const cardClass = 'backdrop-blur-xl bg-white/95 dark:bg-[#152238]/70 border bord
 interface EnergyBalanceGaugeProps {
   production: number;
   demand: number;
-  efficiency: number;
+  efficiency?: number; // kept for backward compat, not used
 }
 
-export function EnergyBalanceGauge({ production, demand, efficiency }: EnergyBalanceGaugeProps) {
+export function EnergyBalanceGauge({ production, demand }: EnergyBalanceGaugeProps) {
   const balance = ((production - demand) / Math.max(production, demand, 1)) * 100;
 
   const getStatus = () => {
@@ -57,19 +57,26 @@ export function EnergyBalanceGauge({ production, demand, efficiency }: EnergyBal
           </div>
         </div>
 
-        {/* Efficiency bar */}
-        <div>
-          <div className="flex justify-between text-[10px] font-semibold text-gray-500 dark:text-gray-400 mb-1.5">
-            <span className="flex items-center gap-1.5">
-              <Activity className="h-3 w-3 text-emerald-400" /> System Efficiency
-            </span>
-            <span className="text-emerald-400">{efficiency.toFixed(1)}%</span>
-          </div>
-          <div className="h-2 rounded-full bg-gray-200 dark:bg-[#0A1628] overflow-hidden">
-            <div className="h-full rounded-full bg-gradient-to-r from-amber-500 via-emerald-400 to-emerald-500 transition-all duration-700 shadow-lg shadow-emerald-500/20"
-              style={{ width: `${Math.min(efficiency, 100)}%` }} />
-          </div>
-        </div>
+        {/* Solar Coverage bar (computed locally — backend efficiency is broken) */}
+        {(() => {
+          const absDemand = Math.abs(demand);
+          const coverage = absDemand > 0 ? Math.min((production / absDemand) * 100, 100) : 0;
+          const coverageColor = coverage > 80 ? '#10B981' : coverage > 40 ? '#F59E0B' : '#EF4444';
+          return (
+            <div>
+              <div className="flex justify-between text-[10px] font-semibold text-gray-500 dark:text-gray-400 mb-1.5">
+                <span className="flex items-center gap-1.5">
+                  <Activity className="h-3 w-3" style={{ color: coverageColor }} /> Couverture Solaire
+                </span>
+                <span style={{ color: coverageColor }}>{coverage.toFixed(1)}%</span>
+              </div>
+              <div className="h-2 rounded-full bg-gray-200 dark:bg-[#0A1628] overflow-hidden">
+                <div className="h-full rounded-full bg-gradient-to-r from-amber-500 via-emerald-400 to-emerald-500 transition-all duration-700 shadow-lg shadow-emerald-500/20"
+                  style={{ width: `${coverage}%` }} />
+              </div>
+            </div>
+          );
+        })()}
       </CardContent>
     </Card>
   );
